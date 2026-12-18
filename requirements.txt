@@ -1,0 +1,3 @@
+# Only needed to send spans to Sentry. Without it, agent.py records the
+# same span tree locally to trace-<mode>.json with zero dependencies.
+sentry-sdk==3.1.0

@@ -81,7 +81,14 @@ class _LoggingTransport(_TransportBase):
             raise
 
     def flush(self, timeout, callback=None):
-        return self._inner.flush(timeout, callback)
+        try:
+            return self._inner.flush(timeout, callback)
+        except Exception:
+            # Agent work is already done and the local trace is written;
+            # log loudly instead of crashing the completed run at exit.
+            logger.exception("Sentry transport failed to flush; "
+                             "queued spans may not have been sent")
+            return None
 
     def kill(self):
         return self._inner.kill()
@@ -96,10 +103,14 @@ def init_sentry(dsn: str, transport=None) -> None:
     A bad DSN must never degrade to 'ran fine, sent nothing': raise a clear
     error (without echoing the DSN) so the operator fixes or unsets it.
     """
-    if sentry_sdk is None:
-        raise RuntimeError("sentry-sdk is not installed; cannot send spans")
     if not dsn or not dsn.strip():
-        raise ValueError("SENTRY_DSN is empty; set a valid DSN or unset it")
+        raise ValueError("SENTRY_DSN is set but empty; set a valid DSN or unset it")
+    if sentry_sdk is None:
+        raise RuntimeError(
+            "SENTRY_DSN is set but sentry-sdk is not installed; "
+            "install it (pip install -r requirements.txt) or unset "
+            "SENTRY_DSN — refusing to run while believing traces are "
+            "being sent")
     try:
         # Validate explicitly: with a custom transport the SDK skips DSN
         # parsing, so a malformed DSN would otherwise pass silently.
@@ -108,9 +119,11 @@ def init_sentry(dsn: str, transport=None) -> None:
             dsn=dsn, traces_sample_rate=1.0, environment="challenge-demo",
             transport=_LoggingTransport(transport) if transport else None)
     except Exception as exc:
+        # Exception type only: SDK parse errors can quote DSN fragments
+        # (port, project id), and the DSN must never reach output/logs.
         raise ValueError(
             "SENTRY_DSN is malformed and Sentry refused it "
-            f"({type(exc).__name__}: {exc}); fix the DSN or unset it — "
+            f"({type(exc).__name__}); fix the DSN or unset it — "
             "refusing to run while believing traces are being sent") from exc
 
 
@@ -118,9 +131,14 @@ class Tracer:
     """Records spans locally; mirrors them to Sentry when a DSN is present."""
 
     def __init__(self, send_to_sentry: bool):
+        if send_to_sentry and sentry_sdk is None:
+            raise RuntimeError(
+                "send_to_sentry=True but sentry-sdk is not installed; "
+                "install it (pip install -r requirements.txt) or run "
+                "local-only — refusing a silent no-op")
         self.spans: list[dict] = []
         self._stack: list[str] = []
-        self.send_to_sentry = send_to_sentry and sentry_sdk is not None
+        self.send_to_sentry = send_to_sentry
 
     @contextmanager
     def span(self, name: str, op: str, attributes: dict | None = None):
@@ -433,17 +451,19 @@ def main() -> None:
     args = parser.parse_args()
     out_dir = Path(args.out_dir)
 
+    # "Set but empty" and "set but SDK missing" are operator errors, not
+    # local-only mode: route every set value through init_sentry, which
+    # fails loudly (exit 2, DSN never echoed) instead of silently sending
+    # nothing. Only a genuinely unset SENTRY_DSN means local-only.
     dsn = os.environ.get("SENTRY_DSN")
-    if dsn and sentry_sdk is not None:
+    if dsn is not None:
         logging.basicConfig(level=logging.WARNING)
         try:
             init_sentry(dsn)
-        except ValueError as exc:
+        except (ValueError, RuntimeError) as exc:
             print(f"Sentry: {exc}", file=sys.stderr)
             raise SystemExit(2) from exc
         print("Sentry: DSN present, spans will be sent to Sentry.")
-    elif dsn:
-        print("Sentry: DSN set but sentry-sdk not installed; local trace only.")
     else:
         print("Sentry: no SENTRY_DSN set; recording local trace only "
               "(set SENTRY_DSN to send the same spans to Sentry).")

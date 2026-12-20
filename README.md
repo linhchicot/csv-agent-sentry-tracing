@@ -37,6 +37,7 @@ python3 agent.py --mode v2            # fixed loop, local trace
 python3 agent.py --benchmark 51       # both modes, median wall time
 python3 test_agent.py                 # 6 offline tests, zero dependencies
 python3 test_sentry_envelope.py       # 3 mock-transport envelope tests (needs sentry-sdk; no network, not real Sentry evidence)
+python3 test_failure_paths.py         # 7 failure-path tests: malformed/empty DSN and missing SDK fail loudly (DSN never echoed), raising transport still writes the local trace
 
 # Real open-weight model (needs Ollama serving qwen2.5:7b):
 python3 agent.py --mode v2 --planner ollama

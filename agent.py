@@ -30,8 +30,10 @@ import io
 import json
 import math
 import os
+import logging
 import random
 import statistics
+import sys
 import time
 import urllib.request
 import uuid
@@ -52,6 +54,66 @@ except ImportError:  # local-only mode still works with zero dependencies
 
 
 # ---------------------------------------------------------------- tracing
+logger = logging.getLogger(__name__)
+
+
+# Must subclass the SDK Transport: make_transport() silently discards a
+# duck-typed transport and falls back to the real HTTP transport.
+_TransportBase = sentry_sdk.transport.Transport if sentry_sdk else object
+
+
+class _LoggingTransport(_TransportBase):
+    """Delegates to a real transport; logs (never silently swallows) failures.
+
+    The SDK catches transport exceptions internally, so without this wrapper a
+    raising transport would lose spans with no trace in our own output.
+    """
+
+    def __init__(self, inner):
+        self._inner = inner
+
+    def capture_envelope(self, envelope):
+        try:
+            return self._inner.capture_envelope(envelope)
+        except Exception:
+            logger.exception("Sentry transport failed to capture envelope; "
+                             "spans in it were not sent")
+            raise
+
+    def flush(self, timeout, callback=None):
+        return self._inner.flush(timeout, callback)
+
+    def kill(self):
+        return self._inner.kill()
+
+    def record_lost_event(self, *args, **kwargs):
+        return self._inner.record_lost_event(*args, **kwargs)
+
+
+def init_sentry(dsn: str, transport=None) -> None:
+    """Initialise Sentry, failing loudly on a malformed DSN.
+
+    A bad DSN must never degrade to 'ran fine, sent nothing': raise a clear
+    error (without echoing the DSN) so the operator fixes or unsets it.
+    """
+    if sentry_sdk is None:
+        raise RuntimeError("sentry-sdk is not installed; cannot send spans")
+    if not dsn or not dsn.strip():
+        raise ValueError("SENTRY_DSN is empty; set a valid DSN or unset it")
+    try:
+        # Validate explicitly: with a custom transport the SDK skips DSN
+        # parsing, so a malformed DSN would otherwise pass silently.
+        sentry_sdk.utils.Dsn(dsn)
+        sentry_sdk.init(
+            dsn=dsn, traces_sample_rate=1.0, environment="challenge-demo",
+            transport=_LoggingTransport(transport) if transport else None)
+    except Exception as exc:
+        raise ValueError(
+            "SENTRY_DSN is malformed and Sentry refused it "
+            f"({type(exc).__name__}: {exc}); fix the DSN or unset it — "
+            "refusing to run while believing traces are being sent") from exc
+
+
 class Tracer:
     """Records spans locally; mirrors them to Sentry when a DSN is present."""
 
@@ -68,7 +130,9 @@ class Tracer:
             "parent_span_id": self._stack[-1] if self._stack else None,
             "name": name,
             "op": op,
-            "attributes": attrs,
+            # Copy, not alias: late-set attributes must be detectable as new
+            # keys in `finally` so they are copied onto the Sentry span.
+            "attributes": dict(attrs),
             "status": "ok",
         }
         sentry_span = None
@@ -94,6 +158,29 @@ class Tracer:
                     if key not in attrs:
                         sentry_span.set_attribute(key, value)
                 sentry_span.__exit__(None, None, None)
+
+
+def summarize_tool_result(result) -> str:
+    """Shape-only tool-result summary for span attributes.
+
+    Raw results (cleaned rows) contain customer emails; span attributes are
+    sent to Sentry, so only counts/types/short safe scalars may go in.
+    """
+    if isinstance(result, bool) or isinstance(result, (int, float)):
+        return str(result)
+    if isinstance(result, str):
+        return result if len(result) <= 32 and "@" not in result else (
+            f"str len={len(result)}")
+    if isinstance(result, (list, tuple)):
+        if result and all(isinstance(x, str) and len(x) <= 32 and "@" not in x
+                          for x in result):
+            return ",".join(result)
+        inner = ",".join(summarize_tool_result(x) for x in result) \
+            if isinstance(result, tuple) else f"len={len(result)}"
+        return f"{type(result).__name__}({inner})"
+    if isinstance(result, dict):
+        return f"dict keys={sorted(result)}"
+    return type(result).__name__
 
 
 def estimate_tokens(text: str) -> int:
@@ -236,7 +323,8 @@ def run_agent(mode: str, send_to_sentry: bool = False,
             {"gen_ai.tool.name": name, "gen_ai.agent.name": AGENT_NAME},
         ) as span:
             result = fn(*args)
-            span["attributes"]["gen_ai.tool.call.result"] = str(result)[:200]
+            span["attributes"]["gen_ai.tool.call.result"] = (
+                summarize_tool_result(result))
         totals["tool_calls"] += 1
         return result
 
@@ -347,8 +435,12 @@ def main() -> None:
 
     dsn = os.environ.get("SENTRY_DSN")
     if dsn and sentry_sdk is not None:
-        sentry_sdk.init(dsn=dsn, traces_sample_rate=1.0,
-                        environment="challenge-demo")
+        logging.basicConfig(level=logging.WARNING)
+        try:
+            init_sentry(dsn)
+        except ValueError as exc:
+            print(f"Sentry: {exc}", file=sys.stderr)
+            raise SystemExit(2) from exc
         print("Sentry: DSN present, spans will be sent to Sentry.")
     elif dsn:
         print("Sentry: DSN set but sentry-sdk not installed; local trace only.")

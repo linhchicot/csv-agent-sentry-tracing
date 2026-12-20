@@ -36,6 +36,7 @@ python3 agent.py --mode v1            # naive loop, local trace
 python3 agent.py --mode v2            # fixed loop, local trace
 python3 agent.py --benchmark 51       # both modes, median wall time
 python3 test_agent.py                 # 6 offline tests, zero dependencies
+python3 test_sentry_envelope.py       # 3 mock-transport envelope tests (needs sentry-sdk; no network, not real Sentry evidence)
 
 # Real open-weight model (needs Ollama serving qwen2.5:7b):
 python3 agent.py --mode v2 --planner ollama
@@ -45,7 +46,7 @@ pip install -r requirements.txt       # sentry-sdk==3.1.0
 SENTRY_DSN=<dsn-from-your-sentry-project> python3 agent.py --benchmark 1
 ```
 
-## Measured locally (2026-12-19, simulated planner, benchmark 51)
+## Measured locally (re-verified 2026-12-20, simulated planner, benchmark 51, 5 repeats)
 
 | Metric | v1 (naive) | v2 (fixed) |
 |---|---|---|
@@ -55,7 +56,7 @@ SENTRY_DSN=<dsn-from-your-sentry-project> python3 agent.py --benchmark 1
 | Tool calls | 27 (detect_delimiter ×9, validate_schema ×9, clean_batch ×9) | 11 (×1, ×1, ×9) |
 | Estimated input tokens | 209,345 | 221 (−99.89%) |
 | Estimated output tokens | 144 | 160 |
-| Median wall time | ≈7 ms (51-run medians 6.94–7.54 ms over 5 repeats) | ≈7 ms (6.56–7.35 ms) |
+| Median wall time | ≈7 ms (51-run medians 7.15–7.56 ms over 5 repeats) | ≈7 ms (6.59–6.91 ms) |
 
 Clean output is byte-identical between modes (SHA-256
 `5e7e327f393a4eed8df0b20416eb5f1398e848abded2a6b770cba4994c294a6c`,

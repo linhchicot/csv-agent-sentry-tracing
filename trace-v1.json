@@ -1,10 +1,10 @@
 {
   "mode": "v1",
-  "wall_ms": 7.971,
+  "wall_ms": 7.553,
   "spans": [
     {
-      "span_id": "69f24d63d7464158",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "d77469145da54049",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -17,11 +17,11 @@
         "gen_ai.response.finish_reasons": "stop"
       },
       "status": "ok",
-      "duration_ms": 0.011
+      "duration_ms": 0.015
     },
     {
-      "span_id": "a801ee1bd22a4542",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "4dcc9446c4f445fd",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -30,37 +30,37 @@
         "gen_ai.tool.call.result": ";"
       },
       "status": "ok",
-      "duration_ms": 0.01
+      "duration_ms": 0.015
     },
     {
-      "span_id": "9f123050845d4bae",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "fa1aeee7310a4d13",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.007
+      "duration_ms": 0.026
     },
     {
-      "span_id": "de13d18d6f224b5b",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "937c2ba3c2a64c99",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-00001', 'customer_email': 'user1@example.com', 'amount': '328.00', 'status': 'paid'}, {'order_id': 'ORD-00002', 'customer_email': 'user2@example.com', 'amount': '58.00', 'status': "
+        "gen_ai.tool.call.result": "tuple(list(len=245),list(len=5))"
       },
       "status": "ok",
-      "duration_ms": 0.454
+      "duration_ms": 0.379
     },
     {
-      "span_id": "d1a095f8252a4c74",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "92fdfd0c11b54561",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -73,11 +73,11 @@
         "gen_ai.response.finish_reasons": "stop"
       },
       "status": "ok",
-      "duration_ms": 0.004
+      "duration_ms": 0.007
     },
     {
-      "span_id": "8dab0ff567b54a28",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "259506034e9c4e21",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -86,37 +86,37 @@
         "gen_ai.tool.call.result": ";"
       },
       "status": "ok",
-      "duration_ms": 0.005
+      "duration_ms": 0.013
     },
     {
-      "span_id": "f0443e090c504aa0",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "c354e6566d7445a1",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.009
     },
     {
-      "span_id": "43d8223ae22243f5",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "567f5965e24d49d2",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-00249', 'customer_email': 'user249@example.com', 'amount': '58.00', 'status': 'paid'}, {'order_id': 'ORD-00250', 'customer_email': 'user250@example.com', 'amount': '476.00', 'statu"
+        "gen_ai.tool.call.result": "tuple(list(len=242),list(len=8))"
       },
       "status": "ok",
-      "duration_ms": 0.406
+      "duration_ms": 0.38
     },
     {
-      "span_id": "f3c2d873ee8c477b",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "e603c76a6ed249ca",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -129,11 +129,11 @@
         "gen_ai.response.finish_reasons": "stop"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.005
     },
     {
-      "span_id": "cab0b0c664d3419f",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "fa2385db08cb439e",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -142,37 +142,37 @@
         "gen_ai.tool.call.result": ";"
       },
       "status": "ok",
-      "duration_ms": 0.004
+      "duration_ms": 0.007
     },
     {
-      "span_id": "2a3149b87ac64e27",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "0cb8dd5107e043ed",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.006
     },
     {
-      "span_id": "9a609c07158f4561",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "f5a3fff5eae24819",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-00496', 'customer_email': 'user496@example.com', 'amount': '319.00', 'status': 'paid'}, {'order_id': 'ORD-00497', 'customer_email': 'user497@example.com', 'amount': '289.00', 'stat"
+        "gen_ai.tool.call.result": "tuple(list(len=243),list(len=7))"
       },
       "status": "ok",
-      "duration_ms": 0.418
+      "duration_ms": 0.252
     },
     {
-      "span_id": "dc72bec6cb274643",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "64a3a41640ed44ec",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -188,8 +188,8 @@
       "duration_ms": 0.002
     },
     {
-      "span_id": "31586a97d3194036",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "db936cb6142a485c",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -201,34 +201,34 @@
       "duration_ms": 0.004
     },
     {
-      "span_id": "f6458e9ea46647d5",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "7656ebf4e3fa4740",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.002
+      "duration_ms": 0.004
     },
     {
-      "span_id": "12abc510be784e42",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "31b9949797794d94",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-00743', 'customer_email': 'user743@example.com', 'amount': '154.00', 'status': 'paid'}, {'order_id': 'ORD-00744', 'customer_email': 'user744@example.com', 'amount': '260.00', 'stat"
+        "gen_ai.tool.call.result": "tuple(list(len=242),list(len=8))"
       },
       "status": "ok",
-      "duration_ms": 0.394
+      "duration_ms": 0.222
     },
     {
-      "span_id": "d206e9962d96442f",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "c325ca6551b8409e",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -244,8 +244,8 @@
       "duration_ms": 0.002
     },
     {
-      "span_id": "f561819181f84c99",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "241aede816594ee4",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -254,37 +254,37 @@
         "gen_ai.tool.call.result": ";"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.004
     },
     {
-      "span_id": "57430c82b49f44a2",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "08a778a349994983",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.002
+      "duration_ms": 0.003
     },
     {
-      "span_id": "dac8470d9d774323",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "b074ab697ba94783",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-00990', 'customer_email': 'user990@example.com', 'amount': '70.00', 'status': 'paid'}, {'order_id': 'ORD-00991', 'customer_email': 'user991@example.com', 'amount': '444.00', 'statu"
+        "gen_ai.tool.call.result": "tuple(list(len=244),list(len=6))"
       },
       "status": "ok",
-      "duration_ms": 0.387
+      "duration_ms": 0.212
     },
     {
-      "span_id": "a58bad1f5494404b",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "78e3b942f90f4a57",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -300,8 +300,8 @@
       "duration_ms": 0.002
     },
     {
-      "span_id": "42ad591383f144a1",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "39d8350f19e64093",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -313,34 +313,34 @@
       "duration_ms": 0.003
     },
     {
-      "span_id": "e28cc5d115134a67",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "e74c83c3ec474328",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.002
+      "duration_ms": 0.003
     },
     {
-      "span_id": "fb0298bde7b94fb5",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "017b51f64fcd42ba",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-01238', 'customer_email': 'user1238@example.com', 'amount': '145.00', 'status': 'paid'}, {'order_id': 'ORD-01239', 'customer_email': 'user1239@example.com', 'amount': '52.00', 'sta"
+        "gen_ai.tool.call.result": "tuple(list(len=242),list(len=8))"
       },
       "status": "ok",
-      "duration_ms": 0.394
+      "duration_ms": 0.294
     },
     {
-      "span_id": "534280c9f8274f39",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "83511a8f93a342c1",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -353,11 +353,11 @@
         "gen_ai.response.finish_reasons": "stop"
       },
       "status": "ok",
-      "duration_ms": 0.002
+      "duration_ms": 0.005
     },
     {
-      "span_id": "f2f3a52af4094293",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "83e48ce41cbe4fb7",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -366,37 +366,37 @@
         "gen_ai.tool.call.result": ";"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.01
     },
     {
-      "span_id": "af732be4814346da",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "f175eaddb98b4e40",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.002
+      "duration_ms": 0.006
     },
     {
-      "span_id": "9a5112873eeb451b",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "edeec76885204167",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-01485', 'customer_email': 'user1485@example.com', 'amount': '266.00', 'status': 'paid'}, {'order_id': 'ORD-01486', 'customer_email': 'user1486@example.com', 'amount': '186.00', 'st"
+        "gen_ai.tool.call.result": "tuple(list(len=243),list(len=7))"
       },
       "status": "ok",
-      "duration_ms": 0.375
+      "duration_ms": 0.281
     },
     {
-      "span_id": "579d0c1b1e5640e5",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "9b7bd56ee8cd4e92",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -412,8 +412,8 @@
       "duration_ms": 0.002
     },
     {
-      "span_id": "78b710b19a644bac",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "dceac39216f7413d",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -422,37 +422,37 @@
         "gen_ai.tool.call.result": ";"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.005
     },
     {
-      "span_id": "ea399028b5534085",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "02b311bf7de444ca",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.003
+      "duration_ms": 0.004
     },
     {
-      "span_id": "fb9ae0074cb64bbd",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "151013858a024013",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-01732', 'customer_email': 'user1732@example.com', 'amount': '81.00', 'status': 'paid'}, {'order_id': 'ORD-01733', 'customer_email': 'user1733@example.com', 'amount': '38.00', 'stat"
+        "gen_ai.tool.call.result": "tuple(list(len=242),list(len=8))"
       },
       "status": "ok",
-      "duration_ms": 0.387
+      "duration_ms": 0.233
     },
     {
-      "span_id": "edb3f52dc5df4916",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "352e724916eb49be",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "chat simulated-local-planner",
       "op": "gen_ai.chat",
       "attributes": {
@@ -468,8 +468,8 @@
       "duration_ms": 0.002
     },
     {
-      "span_id": "2c1d2cc96b784bac",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "3fef7c4ce62e4da6",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool detect_delimiter",
       "op": "gen_ai.execute_tool",
       "attributes": {
@@ -481,33 +481,33 @@
       "duration_ms": 0.003
     },
     {
-      "span_id": "9adee2435a3b4eef",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "a82a6ee5e981443b",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool validate_schema",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "validate_schema",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "['order_id', 'customer_email', 'amount', 'status']"
+        "gen_ai.tool.call.result": "order_id,customer_email,amount,status"
       },
       "status": "ok",
-      "duration_ms": 0.002
+      "duration_ms": 0.003
     },
     {
-      "span_id": "648a7c32f2624258",
-      "parent_span_id": "f2359600732f4afd",
+      "span_id": "d01813c91a8b440a",
+      "parent_span_id": "6e1de24e256a49d2",
       "name": "execute_tool clean_batch",
       "op": "gen_ai.execute_tool",
       "attributes": {
         "gen_ai.tool.name": "clean_batch",
         "gen_ai.agent.name": "CSV Cleanup Agent",
-        "gen_ai.tool.call.result": "([{'order_id': 'ORD-01979', 'customer_email': 'user1979@example.com', 'amount': '26.00', 'status': 'paid'}, {'order_id': 'ORD-01980', 'customer_email': 'user1980@example.com', 'amount': '403.00', 'sta"
+        "gen_ai.tool.call.result": "tuple(list(len=22),list(len=0))"
       },
       "status": "ok",
-      "duration_ms": 0.038
+      "duration_ms": 0.023
     },
     {
-      "span_id": "f2359600732f4afd",
+      "span_id": "6e1de24e256a49d2",
       "parent_span_id": null,
       "name": "invoke_agent CSV Cleanup Agent",
       "op": "gen_ai.invoke_agent",
@@ -524,7 +524,7 @@
         "csv_agent.rejected_rows": 57
       },
       "status": "ok",
-      "duration_ms": 7.93
+      "duration_ms": 7.495
     }
   ],
   "summary": {

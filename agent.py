@@ -172,6 +172,13 @@ class Tracer:
             self._stack.pop()
             self.spans.append(record)
             if sentry_span is not None:
+                if record["status"] == "error":
+                    # Make the broken tool call visible as an error span in
+                    # Sentry, not just a local record.
+                    try:
+                        sentry_span.status = "internal_error"  # SDK 3.x property
+                    except Exception:
+                        logger.exception("could not set Sentry span status")
                 for key, value in record["attributes"].items():
                     if key not in attrs:
                         sentry_span.set_attribute(key, value)
@@ -297,12 +304,18 @@ def planner_ollama(prompt: str, host: str, model: str) -> tuple[str, int, int]:
 def run_agent(mode: str, send_to_sentry: bool = False,
               planner_kind: str = "simulated",
               ollama_host: str = "http://127.0.0.1:11434",
-              ollama_model: str = "qwen2.5:7b") -> dict:
+              ollama_model: str = "qwen2.5:7b",
+              scenario: str = "normal", rows: int = ROWS) -> dict:
     model_name = ollama_model if planner_kind == "ollama" else MODEL_NAME
     token_counting = ("ollama_reported" if planner_kind == "ollama"
                       else "estimate_chars_div_4_simulated_model")
     tracer = Tracer(send_to_sentry)
-    text = make_messy_csv()
+    text = make_messy_csv(rows=rows)
+    if scenario == "schema-drift":
+        # Supplier renamed a column: amount -> total_amount. The first
+        # validate_schema tool call genuinely fails; the agent must
+        # recover by mapping the alias instead of crashing the run.
+        text = text.replace(";amount;", ";total_amount;", 1)
     lines = text.splitlines()
     header_line, data_lines = lines[0], lines[1:]
 
@@ -340,11 +353,31 @@ def run_agent(mode: str, send_to_sentry: bool = False,
             f"execute_tool {name}", "gen_ai.execute_tool",
             {"gen_ai.tool.name": name, "gen_ai.agent.name": AGENT_NAME},
         ) as span:
+            totals["tool_calls"] += 1  # count attempts, incl. failures
             result = fn(*args)
             span["attributes"]["gen_ai.tool.call.result"] = (
                 summarize_tool_result(result))
-        totals["tool_calls"] += 1
         return result
+
+    def validate_with_recovery(delimiter: str) -> str:
+        """Validate schema; on drift, replan once with a column alias.
+
+        Returns the (possibly rewritten) header line. The failed call is a
+        real error span in the trace; recovery is a second model call plus
+        a second validate_schema call, so the whole story is in Sentry.
+        """
+        nonlocal header_line
+        try:
+            tool_call("validate_schema", validate_schema,
+                      header_line.split(delimiter))
+        except ValueError:
+            model_call(
+                f"Tool validate_schema failed. Header: {header_line}. "
+                "Map known aliases (total_amount -> amount) and retry.")
+            header_line = header_line.replace("total_amount", "amount")
+            tool_call("validate_schema", validate_schema,
+                      header_line.split(delimiter))
+        return header_line
 
     wall_start = time.perf_counter()
     with tracer.span(
@@ -356,8 +389,7 @@ def run_agent(mode: str, send_to_sentry: bool = False,
         if mode == "v2":  # detect once, cache, summarise
             model_call(f"Plan cleaning. Header: {header_line}")
             delimiter = tool_call("detect_delimiter", detect_delimiter, header_line)
-            schema = tool_call("validate_schema", validate_schema,
-                               header_line.split(delimiter))
+            header_line = validate_with_recovery(delimiter)
 
         batches = [data_lines[i:i + BATCH_SIZE]
                    for i in range(0, len(data_lines), BATCH_SIZE)]
@@ -372,8 +404,7 @@ def run_agent(mode: str, send_to_sentry: bool = False,
                 model_call(prompt)
                 delimiter = tool_call("detect_delimiter", detect_delimiter,
                                       header_line)
-                schema = tool_call("validate_schema", validate_schema,
-                                   header_line.split(delimiter))
+                header_line = validate_with_recovery(delimiter)
             else:
                 prompt = (
                     f"Clean batch {idx}. Header: {header_line}. "
@@ -426,6 +457,9 @@ def run_agent(mode: str, send_to_sentry: bool = False,
             "clean_rows": len(clean_all),
             "rejected_rows": len(rejected_all),
             "span_count": len(tracer.spans),
+            "scenario": scenario,
+            "error_spans": sum(1 for sp in tracer.spans
+                               if sp["status"] == "error"),
             "clean_csv_sha256": hashlib.sha256(
                 clean_csv.getvalue().encode()).hexdigest(),
         },
@@ -446,6 +480,13 @@ def main() -> None:
     parser.add_argument("--ollama-host",
                         default=os.environ.get("OLLAMA_HOST",
                                                "http://127.0.0.1:11434"))
+    parser.add_argument("--scenario", choices=["normal", "schema-drift"],
+                        default="normal",
+                        help="schema-drift: supplier renamed amount -> "
+                             "total_amount; first validate_schema fails "
+                             "and the agent recovers via alias mapping")
+    parser.add_argument("--rows", type=int, default=ROWS,
+                        help="input rows to generate (scaling checks)")
     parser.add_argument("--ollama-model",
                         default=os.environ.get("OLLAMA_MODEL", "qwen2.5:7b"))
     args = parser.parse_args()
@@ -474,8 +515,8 @@ def main() -> None:
             runs = []
             for _ in range(args.benchmark):
                 if dsn and sentry_ai is not None:
-                    sentry_ai.set_conversation_id(f"csv-agent-{mode}-{uuid.uuid4().hex[:8]}")
-                result = run_agent(mode, send_to_sentry=bool(dsn), planner_kind=args.planner, ollama_host=args.ollama_host, ollama_model=args.ollama_model)
+                    sentry_ai.set_conversation_id(f"csv-agent-{mode}-{args.scenario}-{uuid.uuid4().hex[:8]}")
+                result = run_agent(mode, send_to_sentry=bool(dsn), planner_kind=args.planner, ollama_host=args.ollama_host, ollama_model=args.ollama_model, scenario=args.scenario, rows=args.rows)
                 runs.append(result)
             results[mode] = runs
             median = statistics.median(r["wall_ms"] for r in runs)
@@ -495,8 +536,8 @@ def main() -> None:
     else:
         if dsn and sentry_ai is not None:
             sentry_ai.set_conversation_id(
-                f"csv-agent-{args.mode}-{uuid.uuid4().hex[:8]}")
-        result = run_agent(args.mode, send_to_sentry=bool(dsn), planner_kind=args.planner, ollama_host=args.ollama_host, ollama_model=args.ollama_model)
+                f"csv-agent-{args.mode}-{args.scenario}-{uuid.uuid4().hex[:8]}")
+        result = run_agent(args.mode, send_to_sentry=bool(dsn), planner_kind=args.planner, ollama_host=args.ollama_host, ollama_model=args.ollama_model, scenario=args.scenario, rows=args.rows)
         (out_dir / f"trace-{args.mode}.json").write_text(
             json.dumps(result, indent=2), encoding="utf-8")
         print(json.dumps({"mode": args.mode, "wall_ms": result["wall_ms"],

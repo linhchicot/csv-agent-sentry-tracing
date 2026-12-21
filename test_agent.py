@@ -80,6 +80,19 @@ def test_ollama_planner_reports_real_counts():
         server.shutdown()
 
 
+def test_schema_drift_recovers_with_error_span():
+    result = agent.run_agent("v2", scenario="schema-drift")
+    s = result["summary"]
+    assert s["error_spans"] == 1, s
+    assert s["input_rows"] == s["clean_rows"] + s["rejected_rows"], s
+    # Recovery must not change the output vs the normal v2 run.
+    normal = agent.run_agent("v2")["summary"]
+    assert s["clean_csv_sha256"] == normal["clean_csv_sha256"]
+    errors = [sp for sp in result["spans"] if sp["status"] == "error"]
+    assert errors[0]["name"] == "execute_tool validate_schema"
+    assert errors[0]["attributes"]["error.type"] == "ValueError"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

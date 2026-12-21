@@ -35,7 +35,9 @@ the clean output is byte-identical.
 python3 agent.py --mode v1            # naive loop, local trace
 python3 agent.py --mode v2            # fixed loop, local trace
 python3 agent.py --benchmark 51       # both modes, median wall time
-python3 test_agent.py                 # 6 offline tests, zero dependencies
+python3 agent.py --mode v2 --scenario schema-drift  # broken tool call + recovery
+python3 agent.py --mode v1 --rows 8000  # v1 token cost grows quadratically
+python3 test_agent.py                 # 7 offline tests, zero dependencies
 python3 test_sentry_envelope.py       # 3 mock-transport envelope tests (needs sentry-sdk; no network, not real Sentry evidence)
 python3 test_failure_paths.py         # 7 failure-path tests: malformed/empty DSN and missing SDK fail loudly (DSN never echoed), raising transport still writes the local trace
 
@@ -77,10 +79,18 @@ counts; the deterministic simulation remains the basis for the
 v1-vs-v2 token comparison because v1's prompts do not fit the small
 model's context.
 
-Tests: `6/6 passed` with system Python 3.12, zero dependencies
+Tests: `7/7 passed` with system Python 3.12, zero dependencies
 (includes a mock-Ollama test for the reported-token parsing). The SDK
 mirroring path was executed locally with `dsn=None` (spans created by
 the SDK, dropped locally, nothing sent).
+
+## Schema-drift scenario (broken tool call)
+
+`--scenario schema-drift` renames `amount` to `total_amount`, as a
+supplier might. The first `validate_schema` tool call fails for real
+(error span, `ValueError`), the agent replans, maps the alias,
+re-validates and finishes with byte-identical output: 24 spans, 1 error
+span, 11 model calls, 12 tool-call attempts, 257 estimated input tokens.
 
 ## License
 
